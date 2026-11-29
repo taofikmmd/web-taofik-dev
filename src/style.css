@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+html {
+  scroll-behavior: smooth;
+}
+
+:root {
+  --accent: #F48221;
+  --accent-soft: rgba(244, 130, 33, 0.14);
+  --accent-ring: rgba(244, 130, 33, 0.35);
+}
+
+body {
+  background-color: #FAF7F2;
+  color: #18181B;
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 4.5s ease-in-out infinite;
+}
