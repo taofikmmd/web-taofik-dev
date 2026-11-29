@@ -94,6 +94,7 @@ const projects = [
     details: 'Dirancang dengan pendekatan komponen terpisah agar mudah dikembangkan kembali untuk berbagai kebutuhan aplikasi web dan panel administrasi.',
     stack: ['Vue 3', 'Tailwind CSS', 'Chart'],
     demoUrl: 'https://dashboard-template-delta-black.vercel.app/',
+    thumbnail: 'https://s0.wp.com/mshots/v1/https%3A%2F%2Fdashboard-template-delta-black.vercel.app%2F?w=800',
     downloadUrl: '/downloads/template-dashboard-modular.zip'
   },
   {
@@ -106,6 +107,7 @@ const projects = [
     details: 'Membantu memantau arus kas secara sederhana tanpa tabel yang membingungkan, dilengkapi ringkasan periode yang mudah dibaca.',
     stack: ['Vue 3', 'Tailwind CSS', 'State'],
     demoUrl: 'https://financialweb-eight.vercel.app/',
+    thumbnail: 'https://s0.wp.com/mshots/v1/https%3A%2F%2Ffinancialweb-eight.vercel.app%2F?w=800',
     downloadUrl: '/downloads/dashboard-keuangan-pribadi.zip'
   },
   {
@@ -138,6 +140,7 @@ const projects = [
     details: 'Menyajikan data potensi wilayah dan direktori usaha kecil dalam tata letak yang ramah dibuka di ponsel maupun layar lebar.',
     stack: ['Web', 'Leaflet', 'Responsive UI'],
     demoUrl: 'https://desasukamajurancakalong.com/',
+    thumbnail: 'https://s0.wp.com/mshots/v1/https%3A%2F%2Fdesasukamajurancakalong.com%2F?w=800',
     demoLabel: 'Preview',
     demoIcon: 'bi bi-eye'
   },

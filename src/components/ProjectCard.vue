@@ -1,4 +1,6 @@
 <script setup>
+import { ref } from 'vue'
+
 defineProps({
   project: {
     type: Object,
@@ -7,6 +9,7 @@ defineProps({
 })
 
 const emit = defineEmits(['select-project', 'preview-demo'])
+const thumbnailFailed = ref(false)
 </script>
 
 <template>
@@ -17,11 +20,12 @@ const emit = defineEmits(['select-project', 'preview-demo'])
     <div>
       <div class="relative aspect-[16/10] w-full overflow-hidden border-b border-zinc-900/8 bg-[#FAF7F2]">
         <img
-          v-if="project.thumbnail"
+          v-if="project.thumbnail && !thumbnailFailed"
           :src="project.thumbnail"
           :alt="project.title"
-          class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+          class="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
           loading="lazy"
+          @error="thumbnailFailed = true"
         />
 
         <div
