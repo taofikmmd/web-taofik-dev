@@ -8,9 +8,11 @@ import ProjectModal from './components/ProjectModal.vue'
 import LiveDemoModal from './components/LiveDemoModal.vue'
 import SocialMediaSection from './components/SocialMediaSection.vue'
 import ContactSection from './components/ContactSection.vue'
+import FrontendKitPage from './components/FrontendKit/FrontendKitPage.vue'
 
 const theme = ref('orange')
 const category = ref('all')
+const activePage = ref('portfolio')
 const selectedProject = ref(null)
 const demoProject = ref(null)
 
@@ -169,9 +171,15 @@ const filteredProjects = computed(() => {
       v-model:category="category"
       :theme-options="themeOptions"
       :category-options="categoryOptions"
+      :active-page="activePage"
+      @navigate="activePage = $event"
     />
 
-    <main>
+    <main v-if="activePage === 'frontend-kit'">
+      <FrontendKitPage @back="activePage = 'portfolio'" />
+    </main>
+
+    <main v-else>
       <HeroBoardingCard :profile="profile" :highlights="highlights" />
 
       <ExtraInfoSection :extra-info="extraInfo" />
