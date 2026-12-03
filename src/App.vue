@@ -62,6 +62,9 @@ const {
     })
   },
   (senderName, text) => {
+    if (activePage.value !== 'inbox' && localStorage.getItem('taofik_admin_unlocked') !== 'true') {
+      return
+    }
     const preview = text?.startsWith('__AUDIO__:') ? '🎤 Pesan suara' : text
     notify({
       app: 'Inbox Admin',
@@ -399,7 +402,7 @@ const filteredProjects = computed(() => {
     <PinModal
       :open="pinModalOpen"
       @close="pinModalOpen = false"
-      @unlock="pinModalOpen = false; activePage = 'inbox'"
+      @unlock="() => { localStorage.setItem('taofik_admin_unlocked', 'true'); pinModalOpen = false; activePage = 'inbox' }"
     />
   </div>
 </template>
