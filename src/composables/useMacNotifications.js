@@ -6,6 +6,27 @@ export function useMacNotifications() {
   const historyOpen = ref(false)
   let nextId = 1
 
+  function playNotificationSound() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext
+      if (!AudioCtx) return
+      const ctx = new AudioCtx()
+      const now = ctx.currentTime
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(880, now)
+      osc.frequency.exponentialRampToValueAtTime(1174.66, now + 0.08)
+      gain.gain.setValueAtTime(0.08, now)
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28)
+      osc.connect(gain)
+      gain.connect(ctx.destination)
+      osc.start(now)
+      osc.stop(now + 0.28)
+    } catch {
+    }
+  }
+
   function notify({ title, message, icon = 'bi bi-bell-fill', app = 'Portfolio' }) {
     const id = nextId++
     const time = new Date().toLocaleTimeString('id-ID', {
@@ -16,6 +37,7 @@ export function useMacNotifications() {
     const item = { id, title, message, icon, app, time }
     activeNotifications.value = [item, ...activeNotifications.value].slice(0, 3)
     history.value = [item, ...history.value].slice(0, 15)
+    playNotificationSound()
 
     setTimeout(() => {
       dismissNotification(id)

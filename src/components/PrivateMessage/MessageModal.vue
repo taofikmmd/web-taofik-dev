@@ -16,6 +16,17 @@ const emit = defineEmits(['close', 'send'])
 
 const senderName = ref('')
 const messageText = ref('')
+const isRecording = ref(false)
+let mediaRecorder = null
+let audioChunks = []
+
+function isAudioMessage(text) {
+  return typeof text === 'string' && text.startsWith('__AUDIO__:')
+}
+
+function getAudioSrc(text) {
+  return text.slice(10)
+}
 
 function handleSend() {
   if (!messageText.value.trim()) return
@@ -24,6 +35,41 @@ function handleSend() {
     text: messageText.value
   })
   messageText.value = ''
+}
+
+async function toggleRecording() {
+  if (isRecording.value && mediaRecorder) {
+    mediaRecorder.stop()
+    isRecording.value = false
+    return
+  }
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    audioChunks = []
+    mediaRecorder = new MediaRecorder(stream)
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data.size > 0) audioChunks.push(e.data)
+    }
+    mediaRecorder.onstop = () => {
+      stream.getTracks().forEach((t) => t.stop())
+      const blob = new Blob(audioChunks, { type: 'audio/webm' })
+      const reader = new FileReader()
+      reader.onloadend = () => {
+        if (typeof reader.result === 'string') {
+          emit('send', {
+            senderName: props.thread ? props.thread.senderName : senderName.value,
+            text: `__AUDIO__:${reader.result}`
+          })
+        }
+      }
+      reader.readAsDataURL(blob)
+    }
+    mediaRecorder.start()
+    isRecording.value = true
+  } catch {
+    isRecording.value = false
+  }
 }
 </script>
 
@@ -77,7 +123,13 @@ function handleSend() {
             :style="msg.sender === 'visitor' ? { backgroundColor: 'var(--accent)', color: '#fff' } : {}"
             :class="msg.sender === 'visitor' ? 'rounded-br-sm' : 'rounded-bl-sm border border-zinc-900/10 bg-white text-zinc-800'"
           >
-            {{ msg.text }}
+            <audio
+              v-if="isAudioMessage(msg.text)"
+              :src="getAudioSrc(msg.text)"
+              controls
+              class="h-8 max-w-[220px]"
+            />
+            <span v-else>{{ msg.text }}</span>
           </div>
         </div>
       </div>
@@ -100,10 +152,18 @@ function handleSend() {
             <input
               v-model="messageText"
               type="text"
-              required
               :placeholder="thread ? 'Tulis balasan lanjutan...' : 'Tulis pesan singkat...'"
               class="w-full rounded-xl border border-zinc-900/15 bg-[#FAF7F2] px-3.5 py-2.5 text-xs text-zinc-900 outline-none"
             />
+            <button
+              type="button"
+              @click="toggleRecording"
+              :title="isRecording ? 'Hentikan & Kirim Suara' : 'Rekam Pesan Suara'"
+              class="inline-flex shrink-0 items-center justify-center rounded-xl border border-zinc-900/15 px-3 py-2.5 text-xs font-bold transition cursor-pointer"
+              :class="isRecording ? 'animate-pulse bg-red-600 text-white border-red-600' : 'bg-[#FAF7F2] text-zinc-700 hover:bg-zinc-100'"
+            >
+              <i :class="isRecording ? 'bi bi-stop-circle-fill' : 'bi bi-mic-fill'" aria-hidden="true" />
+            </button>
             <button
               type="submit"
               class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold text-white transition hover:opacity-90 cursor-pointer"

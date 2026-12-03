@@ -16,18 +16,65 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['back', 'reply', 'refresh'])
+const emit = defineEmits(['back', 'reply', 'refresh', 'delete-thread'])
 const selectedId = ref(props.threads[0]?.id || null)
 const replyText = ref('')
+const isRecording = ref(false)
+let mediaRecorder = null
+let audioChunks = []
 
 const activeThread = computed(() => {
   return props.threads.find((t) => t.id === selectedId.value) || props.threads[0] || null
 })
 
+function isAudioMessage(text) {
+  return typeof text === 'string' && text.startsWith('__AUDIO__:')
+}
+
+function getPreviewText(text) {
+  return isAudioMessage(text) ? '🎤 Pesan suara' : text
+}
+
 function sendReply() {
   if (!activeThread.value || !replyText.value.trim()) return
   emit('reply', { threadId: activeThread.value.id, text: replyText.value })
   replyText.value = ''
+}
+
+async function toggleRecording() {
+  if (!activeThread.value) return
+  if (isRecording.value && mediaRecorder) {
+    mediaRecorder.stop()
+    isRecording.value = false
+    return
+  }
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    audioChunks = []
+    mediaRecorder = new MediaRecorder(stream)
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data.size > 0) audioChunks.push(e.data)
+    }
+    mediaRecorder.onstop = () => {
+      stream.getTracks().forEach((t) => t.stop())
+      const blob = new Blob(audioChunks, { type: 'audio/webm' })
+      const reader = new FileReader()
+      reader.onloadend = () => {
+        if (typeof reader.result === 'string' && activeThread.value) {
+          emit('reply', {
+            threadId: activeThread.value.id,
+            text: `__AUDIO__:${reader.result}`
+          })
+        }
+      }
+      reader.readAsDataURL(blob)
+    }
+    mediaRecorder.start()
+    isRecording.value = true
+  } catch {
+    isRecording.value = false
+  }
 }
 </script>
 
@@ -89,7 +136,7 @@ function sendReply() {
                 <span class="text-[10px] text-zinc-400">{{ thread.messages[thread.messages.length - 1]?.time }}</span>
               </div>
               <p class="mt-1 truncate text-xs text-zinc-600">
-                {{ thread.messages[thread.messages.length - 1]?.text }}
+                {{ getPreviewText(thread.messages[thread.messages.length - 1]?.text) }}
               </p>
             </button>
           </li>
@@ -102,9 +149,20 @@ function sendReply() {
         </div>
 
         <template v-else>
-          <div class="border-b border-zinc-900/8 px-5 py-3.5">
-            <p class="text-sm font-extrabold text-zinc-900">{{ activeThread.senderName }}</p>
-            <p class="text-[11px] text-zinc-500">{{ activeThread.messages.length }} pesan dalam percakapan</p>
+          <div class="flex items-center justify-between gap-3 border-b border-zinc-900/8 px-5 py-3.5">
+            <div>
+              <p class="text-sm font-extrabold text-zinc-900">{{ activeThread.senderName }}</p>
+              <p class="text-[11px] text-zinc-500">{{ activeThread.messages.length }} pesan dalam percakapan</p>
+            </div>
+
+            <button
+              type="button"
+              @click="emit('delete-thread', activeThread.id)"
+              class="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-600 transition hover:bg-red-100 cursor-pointer"
+            >
+              <i class="bi bi-trash3" aria-hidden="true" />
+              <span>Hapus</span>
+            </button>
           </div>
 
           <div class="flex-1 space-y-3 overflow-y-auto p-5">
@@ -122,7 +180,13 @@ function sendReply() {
                 :style="msg.sender === 'taofik' ? { backgroundColor: 'var(--accent)', color: '#fff' } : {}"
                 :class="msg.sender === 'taofik' ? '' : 'bg-[#FAF7F2] text-zinc-800'"
               >
-                {{ msg.text }}
+                <audio
+                  v-if="isAudioMessage(msg.text)"
+                  :src="msg.text.slice(10)"
+                  controls
+                  class="h-8 max-w-[220px]"
+                />
+                <span v-else>{{ msg.text }}</span>
               </div>
             </div>
           </div>
@@ -131,10 +195,18 @@ function sendReply() {
             <input
               v-model="replyText"
               type="text"
-              required
               placeholder="Balas sebagai TAOFIK..."
               class="w-full rounded-xl border border-zinc-900/15 bg-[#FAF7F2] px-4 py-2.5 text-xs text-zinc-900 outline-none"
             />
+            <button
+              type="button"
+              @click="toggleRecording"
+              :title="isRecording ? 'Hentikan & Kirim Suara' : 'Rekam Pesan Suara'"
+              class="inline-flex shrink-0 items-center justify-center rounded-xl border border-zinc-900/15 px-3 py-2.5 text-xs font-bold transition cursor-pointer"
+              :class="isRecording ? 'animate-pulse bg-red-600 text-white border-red-600' : 'bg-[#FAF7F2] text-zinc-700 hover:bg-zinc-100'"
+            >
+              <i :class="isRecording ? 'bi bi-stop-circle-fill' : 'bi bi-mic-fill'" aria-hidden="true" />
+            </button>
             <button
               type="submit"
               class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold text-white transition hover:opacity-90 cursor-pointer"

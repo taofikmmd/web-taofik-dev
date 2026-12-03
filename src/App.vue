@@ -48,15 +48,26 @@ const {
   syncError,
   refreshMessages,
   sendMessageFromVisitor,
-  replyAsTaofik
+  replyAsTaofik,
+  deleteThread
 } = usePrivateMessages(
   (replyText) => {
+    const preview = replyText?.startsWith('__AUDIO__:') ? '🎤 Pesan suara' : replyText
     notify({
       app: 'Pesan Baru',
-      title: `TAOFIK: ${replyText}`,
+      title: `TAOFIK: ${preview}`,
       message: 'Klik untuk membuka percakapan dan membalas.',
       icon: 'bi bi-chat-heart-fill',
       action: 'open-message'
+    })
+  },
+  (senderName, text) => {
+    const preview = text?.startsWith('__AUDIO__:') ? '🎤 Pesan suara' : text
+    notify({
+      app: 'Inbox Admin',
+      title: `${senderName}: ${preview}`,
+      message: 'Pesan baru masuk ke Inbox TAOFIK.',
+      icon: 'bi bi-envelope-fill'
     })
   }
 )
@@ -337,6 +348,7 @@ const filteredProjects = computed(() => {
         @back="activePage = 'portfolio'"
         @reply="({ threadId, text }) => replyAsTaofik(threadId, text)"
         @refresh="refreshMessages"
+        @delete-thread="deleteThread"
       />
     </main>
 

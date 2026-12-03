@@ -50,7 +50,7 @@ function groupRowsToThreads(rows) {
   return Array.from(map.values()).sort((a, b) => b.updatedAt - a.updatedAt)
 }
 
-export function usePrivateMessages(onTaofikReply) {
+export function usePrivateMessages(onTaofikReply, onVisitorMessage) {
   const threads = ref(isSupabaseConfigured ? [] : loadLocalThreads())
   const visitorThreadId = ref(localStorage.getItem(VISITOR_THREAD_KEY) || '')
   const syncError = ref('')
@@ -99,19 +99,36 @@ export function usePrivateMessages(onTaofikReply) {
             const row = payload.new
             if (row?.sender === 'taofik' && row?.thread_id === visitorThreadId.value) {
               onTaofikReply?.(row.text)
+            } else if (row?.sender === 'visitor') {
+              onVisitorMessage?.(row.sender_name, row.text)
             }
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: 'DELETE', schema: 'public', table: TABLE_NAME },
+          async () => {
+            await fetchCloudMessages()
           }
         )
         .subscribe()
 
       pollTimer = setInterval(async () => {
+        const prevTotal = threads.value.reduce((acc, t) => acc + t.messages.length, 0)
         const prevCount = visitorThread.value?.messages?.length || 0
         await fetchCloudMessages()
+        const nextTotal = threads.value.reduce((acc, t) => acc + t.messages.length, 0)
         const nextMessages = visitorThread.value?.messages || []
         if (nextMessages.length > prevCount) {
           const latest = nextMessages[nextMessages.length - 1]
           if (latest?.sender === 'taofik') {
             onTaofikReply?.(latest.text)
+          }
+        } else if (nextTotal > prevTotal && threads.value[0]?.messages?.length) {
+          const latestThread = threads.value[0]
+          const latestMsg = latestThread.messages[latestThread.messages.length - 1]
+          if (latestMsg?.sender === 'visitor') {
+            onVisitorMessage?.(latestMsg.senderName, latestMsg.text)
           }
         }
       }, 4000)
@@ -260,6 +277,28 @@ export function usePrivateMessages(onTaofikReply) {
     channel?.postMessage({ type: 'taofik-reply', threadId, text: cleanText })
   }
 
+  async function deleteThread(threadId) {
+    if (!threadId) return
+
+    if (isSupabaseConfigured && supabase) {
+      const { error } = await supabase
+        .from(TABLE_NAME)
+        .delete()
+        .eq('thread_id', threadId)
+
+      if (error) {
+        syncError.value = error.message
+        return
+      }
+
+      await fetchCloudMessages()
+      return
+    }
+
+    threads.value = threads.value.filter((t) => t.id !== threadId)
+    saveLocalThreads()
+  }
+
   return {
     threads,
     visitorThread,
@@ -267,6 +306,7 @@ export function usePrivateMessages(onTaofikReply) {
     syncError,
     refreshMessages: fetchCloudMessages,
     sendMessageFromVisitor,
-    replyAsTaofik
+    replyAsTaofik,
+    deleteThread
   }
 }
