@@ -14,7 +14,7 @@ defineProps({
   }
 })
 
-const emit = defineEmits(['dismiss', 'clear-history', 'close-history'])
+const emit = defineEmits(['dismiss', 'clear-history', 'close-history', 'notification-click'])
 </script>
 
 <template>
@@ -22,7 +22,8 @@ const emit = defineEmits(['dismiss', 'clear-history', 'close-history'])
     <div
       v-for="item in notifications"
       :key="item.id"
-      class="pointer-events-auto flex items-start gap-3 rounded-2xl border border-white/50 bg-zinc-200/75 p-3.5 shadow-2xl backdrop-blur-2xl transition-all duration-300"
+      @click="emit('notification-click', item)"
+      class="pointer-events-auto flex items-start gap-3 rounded-2xl border border-white/50 bg-zinc-200/75 p-3.5 shadow-2xl backdrop-blur-2xl transition-all duration-300 cursor-pointer"
     >
       <div
         class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm text-white shadow-2xs"

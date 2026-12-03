@@ -25,13 +25,13 @@ defineProps({
   }
 })
 
-const emit = defineEmits(['update:theme', 'update:category', 'navigate', 'toggle-notifications'])
+const emit = defineEmits(['update:theme', 'update:category', 'navigate', 'toggle-notifications', 'open-pin', 'open-message'])
 </script>
 
 <template>
   <header class="sticky top-0 z-30 border-b border-zinc-900/10 bg-[#FAF7F2]/90 backdrop-blur-md">
     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3">
-      <a href="#top" @click="emit('navigate', 'portfolio')" class="group flex shrink-0 items-center gap-2.5">
+      <button type="button" @click="emit('open-pin')" class="group flex shrink-0 items-center gap-2.5 text-left cursor-pointer">
         <img
           :src="profilePhoto"
           alt="Taofik Dimas"
@@ -41,7 +41,7 @@ const emit = defineEmits(['update:theme', 'update:category', 'navigate', 'toggle
           <p class="text-sm font-bold tracking-tight text-zinc-900">Taofik Dimas</p>
           <p class="text-[11px] text-zinc-500">Field Pass · Sumedang</p>
         </div>
-      </a>
+      </button>
 
       <div class="flex flex-wrap items-center gap-2">
         <CustomSelect
@@ -57,6 +57,18 @@ const emit = defineEmits(['update:theme', 'update:category', 'navigate', 'toggle
           label="Tema Warna"
           @update:model-value="emit('update:theme', $event)"
         />
+
+        <button
+          type="button"
+          @click="emit('open-message')"
+          aria-label="Kirim Pesan ke TAOFIK"
+          title="Kirim Pesan ke TAOFIK"
+          class="inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-bold text-white shadow-2xs transition hover:opacity-90 cursor-pointer"
+          :style="{ backgroundColor: 'var(--accent)' }"
+        >
+          <i class="bi bi-chat-dots-fill" aria-hidden="true" />
+          <span class="hidden sm:inline">Pesan</span>
+        </button>
 
         <button
           type="button"

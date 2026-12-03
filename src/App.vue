@@ -13,13 +13,19 @@ import SocialMediaSection from './components/SocialMediaSection.vue'
 import ContactSection from './components/ContactSection.vue'
 import FrontendKitPage from './components/FrontendKit/FrontendKitPage.vue'
 import MacNotificationCenter from './components/AppleShell/MacNotificationCenter.vue'
+import MessageModal from './components/PrivateMessage/MessageModal.vue'
+import PinModal from './components/PrivateMessage/PinModal.vue'
+import TaofikInboxPage from './components/PrivateMessage/TaofikInboxPage.vue'
 import { useMacNotifications } from './composables/useMacNotifications'
+import { usePrivateMessages } from './composables/usePrivateMessages'
 
 const theme = ref('orange')
 const category = ref('all')
 const activePage = ref('portfolio')
 const selectedProject = ref(null)
 const demoProject = ref(null)
+const messageModalOpen = ref(false)
+const pinModalOpen = ref(false)
 
 const {
   activeNotifications,
@@ -30,6 +36,18 @@ const {
   clearHistory,
   toggleHistory
 } = useMacNotifications()
+
+const { threads: privateThreads, visitorThread, sendMessageFromVisitor, replyAsTaofik } = usePrivateMessages(
+  (replyText) => {
+    notify({
+      app: 'Pesan Baru',
+      title: `TAOFIK: ${replyText}`,
+      message: 'Klik untuk membuka percakapan dan membalas.',
+      icon: 'bi bi-chat-heart-fill',
+      action: 'open-message'
+    })
+  }
+)
 
 function handleCategoryChange(nextCategory) {
   category.value = nextCategory
@@ -281,6 +299,8 @@ const filteredProjects = computed(() => {
       @update:category="handleCategoryChange"
       @navigate="activePage = $event"
       @toggle-notifications="toggleHistory"
+      @open-pin="pinModalOpen = true"
+      @open-message="messageModalOpen = true"
     />
 
     <MacNotificationCenter
@@ -290,10 +310,19 @@ const filteredProjects = computed(() => {
       @dismiss="dismissNotification"
       @clear-history="clearHistory"
       @close-history="notificationHistoryOpen = false"
+      @notification-click="messageModalOpen = true"
     />
 
     <main v-if="activePage === 'frontend-kit'" class="pb-24">
       <FrontendKitPage @back="activePage = 'portfolio'" />
+    </main>
+
+    <main v-else-if="activePage === 'inbox'" class="pb-24">
+      <TaofikInboxPage
+        :threads="privateThreads"
+        @back="activePage = 'portfolio'"
+        @reply="({ threadId, text }) => replyAsTaofik(threadId, text)"
+      />
     </main>
 
     <main v-else class="pb-24">
@@ -330,6 +359,19 @@ const filteredProjects = computed(() => {
     <BottomNav
       :active-page="activePage"
       @navigate="activePage = $event"
+    />
+
+    <MessageModal
+      :open="messageModalOpen"
+      :thread="visitorThread"
+      @close="messageModalOpen = false"
+      @send="(payload) => { sendMessageFromVisitor(payload); notify({ app: 'Pesan', title: 'Pesan Terkirim', message: 'Pesan kamu sudah dikirim ke TAOFIK.', icon: 'bi bi-send-check-fill' }) }"
+    />
+
+    <PinModal
+      :open="pinModalOpen"
+      @close="pinModalOpen = false"
+      @unlock="pinModalOpen = false; activePage = 'inbox'"
     />
   </div>
 </template>
