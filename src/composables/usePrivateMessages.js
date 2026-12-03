@@ -1,10 +1,12 @@
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { isSupabaseConfigured, supabase } from '../lib/supabase'
 
 const STORAGE_KEY = 'taofik_portfolio_private_threads_v1'
 const VISITOR_THREAD_KEY = 'taofik_portfolio_visitor_thread_id'
 const CHANNEL_NAME = 'taofik_portfolio_messages_channel'
+const TABLE_NAME = 'private_messages'
 
-function loadThreads() {
+function loadLocalThreads() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     return raw ? JSON.parse(raw) : []
@@ -13,32 +15,111 @@ function loadThreads() {
   }
 }
 
-export function usePrivateMessages(onTaofikReply) {
-  const threads = ref(loadThreads())
-  const visitorThreadId = ref(localStorage.getItem(VISITOR_THREAD_KEY) || '')
-  const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(CHANNEL_NAME) : null
+function groupRowsToThreads(rows) {
+  const map = new Map()
 
-  function saveThreads() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(threads.value))
-  }
+  for (const row of rows) {
+    if (!map.has(row.thread_id)) {
+      map.set(row.thread_id, {
+        id: row.thread_id,
+        senderName: row.sender === 'visitor' ? row.sender_name : 'Pengunjung',
+        updatedAt: new Date(row.created_at).getTime(),
+        messages: []
+      })
+    }
 
-  function syncFromStorage() {
-    threads.value = loadThreads()
-  }
+    const thread = map.get(row.thread_id)
+    if (row.sender === 'visitor' && row.sender_name) {
+      thread.senderName = row.sender_name
+    }
 
-  if (channel) {
-    channel.onmessage = (event) => {
-      syncFromStorage()
-      if (event.data?.type === 'taofik-reply' && event.data.threadId === visitorThreadId.value) {
-        onTaofikReply?.(event.data.text)
-      }
+    thread.messages.push({
+      id: row.id,
+      sender: row.sender,
+      senderName: row.sender_name,
+      text: row.text,
+      time: row.time
+    })
+
+    const ts = new Date(row.created_at).getTime()
+    if (ts > thread.updatedAt) {
+      thread.updatedAt = ts
     }
   }
 
-  window.addEventListener('storage', syncFromStorage)
+  return Array.from(map.values()).sort((a, b) => b.updatedAt - a.updatedAt)
+}
+
+export function usePrivateMessages(onTaofikReply) {
+  const threads = ref(isSupabaseConfigured ? [] : loadLocalThreads())
+  const visitorThreadId = ref(localStorage.getItem(VISITOR_THREAD_KEY) || '')
+  const syncError = ref('')
+  const channel = !isSupabaseConfigured && typeof BroadcastChannel !== 'undefined'
+    ? new BroadcastChannel(CHANNEL_NAME)
+    : null
+  let realtimeChannel = null
+
+  function saveLocalThreads() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(threads.value))
+  }
+
+  function syncFromLocalStorage() {
+    if (!isSupabaseConfigured) {
+      threads.value = loadLocalThreads()
+    }
+  }
+
+  async function fetchCloudMessages() {
+    if (!supabase) return
+    const { data, error } = await supabase
+      .from(TABLE_NAME)
+      .select('*')
+      .order('created_at', { ascending: true })
+
+    if (error) {
+      syncError.value = error.message
+      return
+    }
+    syncError.value = ''
+    threads.value = groupRowsToThreads(data || [])
+  }
+
+  onMounted(async () => {
+    if (isSupabaseConfigured && supabase) {
+      await fetchCloudMessages()
+
+      realtimeChannel = supabase
+        .channel('private_messages_realtime')
+        .on(
+          'postgres_changes',
+          { event: 'INSERT', schema: 'public', table: TABLE_NAME },
+          async (payload) => {
+            await fetchCloudMessages()
+            const row = payload.new
+            if (row?.sender === 'taofik' && row?.thread_id === visitorThreadId.value) {
+              onTaofikReply?.(row.text)
+            }
+          }
+        )
+        .subscribe()
+    } else {
+      if (channel) {
+        channel.onmessage = (event) => {
+          syncFromLocalStorage()
+          if (event.data?.type === 'taofik-reply' && event.data.threadId === visitorThreadId.value) {
+            onTaofikReply?.(event.data.text)
+          }
+        }
+      }
+      window.addEventListener('storage', syncFromLocalStorage)
+    }
+  })
 
   onUnmounted(() => {
-    window.removeEventListener('storage', syncFromStorage)
+    if (realtimeChannel && supabase) {
+      supabase.removeChannel(realtimeChannel)
+    }
+    window.removeEventListener('storage', syncFromLocalStorage)
     channel?.close()
   })
 
@@ -47,7 +128,7 @@ export function usePrivateMessages(onTaofikReply) {
     return threads.value.find((t) => t.id === visitorThreadId.value) || null
   })
 
-  function sendMessageFromVisitor({ senderName, text }) {
+  async function sendMessageFromVisitor({ senderName, text }) {
     const cleanText = text.trim()
     if (!cleanText) return null
 
@@ -56,23 +137,48 @@ export function usePrivateMessages(onTaofikReply) {
       minute: '2-digit'
     })
 
+    const threadId = visitorThreadId.value || `thread_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
+    const cleanName = visitorThread.value?.senderName || senderName.trim() || 'Pengunjung'
+
+    if (!visitorThreadId.value) {
+      visitorThreadId.value = threadId
+      localStorage.setItem(VISITOR_THREAD_KEY, threadId)
+    }
+
+    if (isSupabaseConfigured && supabase) {
+      const { error } = await supabase.from(TABLE_NAME).insert({
+        thread_id: threadId,
+        sender: 'visitor',
+        sender_name: cleanName,
+        text: cleanText,
+        time: now
+      })
+
+      if (error) {
+        syncError.value = error.message
+        return null
+      }
+
+      await fetchCloudMessages()
+      return visitorThread.value
+    }
+
     if (visitorThread.value) {
       visitorThread.value.messages.push({
         id: Date.now(),
         sender: 'visitor',
-        senderName: visitorThread.value.senderName,
+        senderName: cleanName,
         text: cleanText,
         time: now
       })
       visitorThread.value.updatedAt = Date.now()
-      saveThreads()
-      channel?.postMessage({ type: 'visitor-message', threadId: visitorThread.value.id })
+      saveLocalThreads()
+      channel?.postMessage({ type: 'visitor-message', threadId })
       return visitorThread.value
     }
 
-    const cleanName = senderName.trim() || 'Pengunjung'
     const newThread = {
-      id: `thread_${Date.now()}`,
+      id: threadId,
       senderName: cleanName,
       updatedAt: Date.now(),
       messages: [
@@ -87,24 +193,40 @@ export function usePrivateMessages(onTaofikReply) {
     }
 
     threads.value = [newThread, ...threads.value]
-    visitorThreadId.value = newThread.id
-    localStorage.setItem(VISITOR_THREAD_KEY, newThread.id)
-    saveThreads()
-    channel?.postMessage({ type: 'visitor-message', threadId: newThread.id })
+    saveLocalThreads()
+    channel?.postMessage({ type: 'visitor-message', threadId })
     return newThread
   }
 
-  function replyAsTaofik(threadId, text) {
+  async function replyAsTaofik(threadId, text) {
     const cleanText = text.trim()
     if (!cleanText) return
-
-    const target = threads.value.find((t) => t.id === threadId)
-    if (!target) return
 
     const now = new Date().toLocaleTimeString('id-ID', {
       hour: '2-digit',
       minute: '2-digit'
     })
+
+    if (isSupabaseConfigured && supabase) {
+      const { error } = await supabase.from(TABLE_NAME).insert({
+        thread_id: threadId,
+        sender: 'taofik',
+        sender_name: 'TAOFIK',
+        text: cleanText,
+        time: now
+      })
+
+      if (error) {
+        syncError.value = error.message
+        return
+      }
+
+      await fetchCloudMessages()
+      return
+    }
+
+    const target = threads.value.find((t) => t.id === threadId)
+    if (!target) return
 
     target.messages.push({
       id: Date.now(),
@@ -114,7 +236,7 @@ export function usePrivateMessages(onTaofikReply) {
       time: now
     })
     target.updatedAt = Date.now()
-    saveThreads()
+    saveLocalThreads()
 
     if (threadId === visitorThreadId.value) {
       onTaofikReply?.(cleanText)
@@ -125,6 +247,8 @@ export function usePrivateMessages(onTaofikReply) {
   return {
     threads,
     visitorThread,
+    isCloudConfigured: isSupabaseConfigured,
+    syncError,
     sendMessageFromVisitor,
     replyAsTaofik
   }
