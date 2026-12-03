@@ -22,10 +22,14 @@ defineProps({
   notificationCount: {
     type: Number,
     default: 0
+  },
+  isDark: {
+    type: Boolean,
+    default: false
   }
 })
 
-const emit = defineEmits(['update:theme', 'update:category', 'navigate', 'toggle-notifications', 'open-pin', 'open-message'])
+const emit = defineEmits(['update:theme', 'update:category', 'navigate', 'toggle-notifications', 'toggle-dark', 'open-pin', 'open-message'])
 </script>
 
 <template>
@@ -57,6 +61,16 @@ const emit = defineEmits(['update:theme', 'update:category', 'navigate', 'toggle
           label="Tema Warna"
           @update:model-value="emit('update:theme', $event)"
         />
+
+        <button
+          type="button"
+          @click="emit('toggle-dark')"
+          :aria-label="isDark ? 'Mode Terang' : 'Mode Gelap'"
+          :title="isDark ? 'Mode Terang' : 'Mode Gelap'"
+          class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-900/12 bg-white text-sm text-zinc-700 shadow-2xs transition hover:bg-[#FAF7F2] cursor-pointer"
+        >
+          <i :class="isDark ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill'" :style="{ color: 'var(--accent)' }" aria-hidden="true" />
+        </button>
 
         <button
           type="button"

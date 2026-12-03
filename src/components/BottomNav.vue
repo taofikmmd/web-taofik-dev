@@ -3,16 +3,20 @@ defineProps({
   activePage: {
     type: String,
     default: 'portfolio'
+  },
+  activeSection: {
+    type: String,
+    default: 'ringkasan'
   }
 })
 
 const emit = defineEmits(['navigate', 'open-message'])
 
 const navItems = [
-  { label: 'Ringkasan', href: '#ringkasan', icon: 'bi bi-person-badge' },
-  { label: 'Info', href: '#info-tambahan', icon: 'bi bi-info-circle' },
-  { label: 'Karya', href: '#karya', icon: 'bi bi-grid-1x2-fill' },
-  { label: 'Media', href: '#media', icon: 'bi bi-share-fill' }
+  { id: 'ringkasan', label: 'Ringkasan', href: '#ringkasan', icon: 'bi bi-person-badge' },
+  { id: 'info-tambahan', label: 'Info', href: '#info-tambahan', icon: 'bi bi-info-circle' },
+  { id: 'karya', label: 'Karya', href: '#karya', icon: 'bi bi-grid-1x2-fill' },
+  { id: 'media', label: 'Media', href: '#media', icon: 'bi bi-share-fill' }
 ]
 </script>
 
@@ -27,7 +31,13 @@ const navItems = [
         :key="item.href"
         :href="item.href"
         @click="emit('navigate', 'portfolio')"
-        class="flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold text-zinc-600 transition hover:bg-[#FAF7F2] hover:text-zinc-950"
+        class="flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold transition"
+        :style="
+          activePage === 'portfolio' && activeSection === item.id
+            ? { backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }
+            : {}
+        "
+        :class="activePage === 'portfolio' && activeSection === item.id ? 'font-bold' : 'text-zinc-600 hover:bg-[#FAF7F2] hover:text-zinc-950'"
       >
         <i :class="item.icon" class="text-sm sm:text-base" :style="{ color: 'var(--accent)' }" aria-hidden="true" />
         <span class="truncate">{{ item.label }}</span>

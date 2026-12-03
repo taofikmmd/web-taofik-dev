@@ -1,10 +1,25 @@
 import { ref } from 'vue'
 
+const HISTORY_KEY = 'taofik_notification_history_v1'
+
+function loadHistory() {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY)
+    return raw ? JSON.parse(raw) : []
+  } catch {
+    return []
+  }
+}
+
 export function useMacNotifications() {
   const activeNotifications = ref([])
-  const history = ref([])
+  const history = ref(loadHistory())
   const historyOpen = ref(false)
   let nextId = 1
+
+  function saveHistory() {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history.value))
+  }
 
   function playNotificationSound() {
     try {
@@ -37,6 +52,7 @@ export function useMacNotifications() {
     const item = { id, title, message, icon, app, time }
     activeNotifications.value = [item, ...activeNotifications.value].slice(0, 3)
     history.value = [item, ...history.value].slice(0, 15)
+    saveHistory()
     playNotificationSound()
 
     setTimeout(() => {
@@ -50,6 +66,7 @@ export function useMacNotifications() {
 
   function clearHistory() {
     history.value = []
+    saveHistory()
   }
 
   function toggleHistory() {

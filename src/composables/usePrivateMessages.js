@@ -131,7 +131,7 @@ export function usePrivateMessages(onTaofikReply, onVisitorMessage) {
             onVisitorMessage?.(latestMsg.senderName, latestMsg.text)
           }
         }
-      }, 4000)
+      }, 1800)
     } else {
       if (channel) {
         channel.onmessage = (event) => {
@@ -179,6 +179,27 @@ export function usePrivateMessages(onTaofikReply, onVisitorMessage) {
     }
 
     if (isSupabaseConfigured && supabase) {
+      if (visitorThread.value) {
+        visitorThread.value.messages.push({
+          id: Date.now(),
+          sender: 'visitor',
+          senderName: cleanName,
+          text: cleanText,
+          time: now
+        })
+        visitorThread.value.updatedAt = Date.now()
+      } else {
+        threads.value = [
+          {
+            id: threadId,
+            senderName: cleanName,
+            updatedAt: Date.now(),
+            messages: [{ id: Date.now(), sender: 'visitor', senderName: cleanName, text: cleanText, time: now }]
+          },
+          ...threads.value
+        ]
+      }
+
       const { error } = await supabase.from(TABLE_NAME).insert({
         thread_id: threadId,
         sender: 'visitor',
@@ -192,7 +213,7 @@ export function usePrivateMessages(onTaofikReply, onVisitorMessage) {
         return null
       }
 
-      await fetchCloudMessages()
+      fetchCloudMessages()
       return visitorThread.value
     }
 
@@ -241,6 +262,18 @@ export function usePrivateMessages(onTaofikReply, onVisitorMessage) {
     })
 
     if (isSupabaseConfigured && supabase) {
+      const target = threads.value.find((t) => t.id === threadId)
+      if (target) {
+        target.messages.push({
+          id: Date.now(),
+          sender: 'taofik',
+          senderName: 'TAOFIK',
+          text: cleanText,
+          time: now
+        })
+        target.updatedAt = Date.now()
+      }
+
       const { error } = await supabase.from(TABLE_NAME).insert({
         thread_id: threadId,
         sender: 'taofik',
@@ -254,7 +287,7 @@ export function usePrivateMessages(onTaofikReply, onVisitorMessage) {
         return
       }
 
-      await fetchCloudMessages()
+      fetchCloudMessages()
       return
     }
 

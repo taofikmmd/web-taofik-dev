@@ -20,11 +20,18 @@ import { useMacNotifications } from './composables/useMacNotifications'
 import { usePrivateMessages } from './composables/usePrivateMessages'
 
 const theme = ref('orange')
+const isDark = ref(localStorage.getItem('taofik_dark_mode') === 'true')
 const category = ref('all')
 const activePage = ref(localStorage.getItem('taofik_active_page') || 'portfolio')
+const activeSection = ref('ringkasan')
 
 watchEffect(() => {
   localStorage.setItem('taofik_active_page', activePage.value)
+})
+
+watchEffect(() => {
+  localStorage.setItem('taofik_dark_mode', String(isDark.value))
+  document.documentElement.classList.toggle('dark', isDark.value)
 })
 const selectedProject = ref(null)
 const demoProject = ref(null)
@@ -107,11 +114,33 @@ function handlePreviewDemo(project) {
   })
 }
 
+function handleUnlockAdmin() {
+  localStorage.setItem('taofik_admin_unlocked', 'true')
+  pinModalOpen.value = false
+  activePage.value = 'inbox'
+}
+
 gsap.registerPlugin(ScrollTrigger)
 
 let gsapCtx = null
+let sectionObserver = null
 
 onMounted(() => {
+  sectionObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          activeSection.value = entry.target.id
+        }
+      }
+    },
+    { rootMargin: '-35% 0px -55% 0px' }
+  )
+
+  document.querySelectorAll('#ringkasan, #info-tambahan, #karya, #media').forEach((el) => {
+    sectionObserver.observe(el)
+  })
+
   gsapCtx = gsap.context(() => {
     gsap.fromTo(
       '#ringkasan',
@@ -161,6 +190,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  sectionObserver?.disconnect()
   gsapCtx?.revert()
 })
 
@@ -321,10 +351,12 @@ const filteredProjects = computed(() => {
       :category-options="categoryOptions"
       :active-page="activePage"
       :notification-count="notificationHistory.length"
+      :is-dark="isDark"
       @update:theme="handleThemeChange"
       @update:category="handleCategoryChange"
       @navigate="activePage = $event"
       @toggle-notifications="toggleHistory"
+      @toggle-dark="isDark = !isDark"
       @open-pin="pinModalOpen = true"
       @open-message="messageModalOpen = true"
     />
@@ -388,6 +420,7 @@ const filteredProjects = computed(() => {
 
     <BottomNav
       :active-page="activePage"
+      :active-section="activeSection"
       @navigate="activePage = $event"
       @open-message="messageModalOpen = true"
     />
@@ -402,7 +435,7 @@ const filteredProjects = computed(() => {
     <PinModal
       :open="pinModalOpen"
       @close="pinModalOpen = false"
-      @unlock="() => { localStorage.setItem('taofik_admin_unlocked', 'true'); pinModalOpen = false; activePage = 'inbox' }"
+      @unlock="handleUnlockAdmin"
     />
   </div>
 </template>

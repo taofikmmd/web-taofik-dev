@@ -23,7 +23,9 @@ watch(
 )
 
 function submitPin() {
-  if (pin.value.trim() === '030926') {
+  const cleaned = pin.value.replace(/\D/g, '')
+  if (cleaned === '030926') {
+    error.value = ''
     emit('unlock')
     return
   }
@@ -35,9 +37,9 @@ function submitPin() {
   <div
     v-if="open"
     @click.self="emit('close')"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 p-4 backdrop-blur-xs"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/35 p-4 backdrop-blur-sm"
   >
-    <div class="w-full max-w-xs rounded-3xl border border-zinc-900/15 bg-white p-6 shadow-2xl">
+    <div class="w-full max-w-xs rounded-3xl border border-white/50 bg-zinc-200/75 p-6 shadow-2xl backdrop-blur-2xl">
       <div class="flex items-center justify-between">
         <span
           class="rounded-lg px-2.5 py-1 text-[11px] font-bold"

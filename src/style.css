@@ -13,6 +13,52 @@ html {
 body {
   background-color: #FAF7F2;
   color: #18181B;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+html.dark body {
+  background-color: #09090B;
+  color: #FAFAFA;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/90,
+html.dark .bg-white\/85,
+html.dark .bg-white\/80 {
+  background-color: rgba(24, 24, 29, 0.82) !important;
+  backdrop-filter: blur(18px);
+}
+
+html.dark .bg-\[\#FAF7F2\],
+html.dark .bg-\[\#FAF7F2\]\/90,
+html.dark .bg-\[\#FAF7F2\]\/65,
+html.dark .bg-\[\#FAF7F2\]\/60,
+html.dark .bg-\[\#FAF7F2\]\/50 {
+  background-color: #1C1C22 !important;
+}
+
+html.dark .text-zinc-900,
+html.dark .text-zinc-950 {
+  color: #FAFAFA !important;
+}
+
+html.dark .text-zinc-800,
+html.dark .text-zinc-700 {
+  color: #E4E4E7 !important;
+}
+
+html.dark .text-zinc-600,
+html.dark .text-zinc-500 {
+  color: #A1A1AA !important;
+}
+
+html.dark .border-zinc-900\/12,
+html.dark .border-zinc-900\/15,
+html.dark .border-zinc-900\/10,
+html.dark .border-zinc-900\/8,
+html.dark .border-zinc-100,
+html.dark .border-zinc-200 {
+  border-color: rgba(255, 255, 255, 0.1) !important;
 }
 
 @keyframes floatSlow {

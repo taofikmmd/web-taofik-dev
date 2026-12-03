@@ -1,4 +1,6 @@
 <script setup>
+import profilePhoto from '../img/profil/fotosaya.jpeg'
+
 defineProps({
   profile: {
     type: Object,
@@ -47,21 +49,31 @@ defineProps({
         </div>
       </div>
 
-      <div class="relative flex flex-col justify-between rounded-3xl border-2 border-dashed border-zinc-900/20 bg-white p-7 lg:col-span-5">
-        <div class="flex items-center justify-between border-b border-zinc-200/80 pb-4">
-          <div>
-            <p class="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Boarding Pass</p>
-            <p class="text-base font-extrabold text-zinc-900">{{ profile.name }}</p>
-          </div>
-          <span
-            class="animate-float-slow rounded-xl px-3 py-1.5 text-xs font-extrabold text-white"
-            :style="{ backgroundColor: 'var(--accent)' }"
+      <div class="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-zinc-900/12 bg-white p-6 shadow-xs lg:col-span-5">
+        <div class="flex items-center gap-4 border-b border-zinc-200/80 pb-4">
+          <div
+            class="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 p-0.5 shadow-sm sm:h-20 sm:w-20"
+            :style="{ borderColor: 'var(--accent)' }"
           >
-            {{ profile.code }}
-          </span>
+            <img
+              :src="profilePhoto"
+              :alt="profile.name"
+              class="h-full w-full rounded-xl object-cover"
+            />
+          </div>
+          <div class="min-w-0 flex-1">
+            <span
+              class="inline-block rounded-lg px-2 py-0.5 text-[10px] font-extrabold text-white"
+              :style="{ backgroundColor: 'var(--accent)' }"
+            >
+              {{ profile.code }}
+            </span>
+            <p class="mt-1 truncate text-base font-extrabold text-zinc-900">{{ profile.name }}</p>
+            <p class="truncate text-xs text-zinc-500">{{ profile.role }}</p>
+          </div>
         </div>
 
-        <div class="my-5 grid grid-cols-2 gap-4">
+        <div class="my-5 grid grid-cols-2 gap-3">
           <div
             v-for="item in highlights"
             :key="item.label"
@@ -74,7 +86,7 @@ defineProps({
 
         <div class="flex items-center justify-between border-t border-zinc-200/80 pt-4 text-xs text-zinc-500">
           <span>Route: {{ profile.route }}</span>
-          <span class="font-semibold text-zinc-800">{{ profile.role }}</span>
+          <span class="font-bold" :style="{ color: 'var(--accent)' }">Verified</span>
         </div>
       </div>
     </div>
