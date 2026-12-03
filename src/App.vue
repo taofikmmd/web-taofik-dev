@@ -21,7 +21,11 @@ import { usePrivateMessages } from './composables/usePrivateMessages'
 
 const theme = ref('orange')
 const category = ref('all')
-const activePage = ref('portfolio')
+const activePage = ref(localStorage.getItem('taofik_active_page') || 'portfolio')
+
+watchEffect(() => {
+  localStorage.setItem('taofik_active_page', activePage.value)
+})
 const selectedProject = ref(null)
 const demoProject = ref(null)
 const messageModalOpen = ref(false)
@@ -37,7 +41,15 @@ const {
   toggleHistory
 } = useMacNotifications()
 
-const { threads: privateThreads, visitorThread, sendMessageFromVisitor, replyAsTaofik } = usePrivateMessages(
+const {
+  threads: privateThreads,
+  visitorThread,
+  isCloudConfigured,
+  syncError,
+  refreshMessages,
+  sendMessageFromVisitor,
+  replyAsTaofik
+} = usePrivateMessages(
   (replyText) => {
     notify({
       app: 'Pesan Baru',
@@ -320,8 +332,11 @@ const filteredProjects = computed(() => {
     <main v-else-if="activePage === 'inbox'" class="pb-24">
       <TaofikInboxPage
         :threads="privateThreads"
+        :is-cloud-configured="isCloudConfigured"
+        :sync-error="syncError"
         @back="activePage = 'portfolio'"
         @reply="({ threadId, text }) => replyAsTaofik(threadId, text)"
+        @refresh="refreshMessages"
       />
     </main>
 

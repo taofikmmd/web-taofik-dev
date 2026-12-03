@@ -5,10 +5,18 @@ const props = defineProps({
   threads: {
     type: Array,
     required: true
+  },
+  isCloudConfigured: {
+    type: Boolean,
+    default: false
+  },
+  syncError: {
+    type: String,
+    default: ''
   }
 })
 
-const emit = defineEmits(['back', 'reply'])
+const emit = defineEmits(['back', 'reply', 'refresh'])
 const selectedId = ref(props.threads[0]?.id || null)
 const replyText = ref('')
 
@@ -36,6 +44,24 @@ function sendReply() {
           <span>Kembali ke Portofolio</span>
         </button>
         <h1 class="mt-3 text-2xl font-extrabold text-zinc-900">Inbox Pribadi TAOFIK</h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span
+          class="rounded-full px-3 py-1 text-[11px] font-bold"
+          :class="isCloudConfigured && !syncError ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'"
+        >
+          {{ syncError ? `Error: ${syncError}` : isCloudConfigured ? 'Cloud Sync Aktif' : 'Mode Lokal (Env Belum Terbaca)' }}
+        </span>
+
+        <button
+          type="button"
+          @click="emit('refresh')"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-900/15 bg-white px-3 py-1.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-50 cursor-pointer"
+        >
+          <i class="bi bi-arrow-clockwise" aria-hidden="true" />
+          <span>Refresh</span>
+        </button>
       </div>
     </div>
 

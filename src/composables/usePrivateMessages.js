@@ -58,6 +58,7 @@ export function usePrivateMessages(onTaofikReply) {
     ? new BroadcastChannel(CHANNEL_NAME)
     : null
   let realtimeChannel = null
+  let pollTimer = null
 
   function saveLocalThreads() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(threads.value))
@@ -102,6 +103,18 @@ export function usePrivateMessages(onTaofikReply) {
           }
         )
         .subscribe()
+
+      pollTimer = setInterval(async () => {
+        const prevCount = visitorThread.value?.messages?.length || 0
+        await fetchCloudMessages()
+        const nextMessages = visitorThread.value?.messages || []
+        if (nextMessages.length > prevCount) {
+          const latest = nextMessages[nextMessages.length - 1]
+          if (latest?.sender === 'taofik') {
+            onTaofikReply?.(latest.text)
+          }
+        }
+      }, 4000)
     } else {
       if (channel) {
         channel.onmessage = (event) => {
@@ -116,6 +129,9 @@ export function usePrivateMessages(onTaofikReply) {
   })
 
   onUnmounted(() => {
+    if (pollTimer) {
+      clearInterval(pollTimer)
+    }
     if (realtimeChannel && supabase) {
       supabase.removeChannel(realtimeChannel)
     }
@@ -249,6 +265,7 @@ export function usePrivateMessages(onTaofikReply) {
     visitorThread,
     isCloudConfigured: isSupabaseConfigured,
     syncError,
+    refreshMessages: fetchCloudMessages,
     sendMessageFromVisitor,
     replyAsTaofik
   }
