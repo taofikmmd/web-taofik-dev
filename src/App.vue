@@ -1,6 +1,9 @@
 <script setup>
-import { ref, computed, watchEffect } from 'vue'
+import { ref, computed, watchEffect, onMounted, onUnmounted } from 'vue'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import TopBar from './components/TopBar.vue'
+import BottomNav from './components/BottomNav.vue'
 import HeroBoardingCard from './components/HeroBoardingCard.vue'
 import ExtraInfoSection from './components/ExtraInfoSection.vue'
 import ProjectGridSection from './components/ProjectGridSection.vue'
@@ -9,12 +12,113 @@ import LiveDemoModal from './components/LiveDemoModal.vue'
 import SocialMediaSection from './components/SocialMediaSection.vue'
 import ContactSection from './components/ContactSection.vue'
 import FrontendKitPage from './components/FrontendKit/FrontendKitPage.vue'
+import MacNotificationCenter from './components/AppleShell/MacNotificationCenter.vue'
+import { useMacNotifications } from './composables/useMacNotifications'
 
 const theme = ref('orange')
 const category = ref('all')
 const activePage = ref('portfolio')
 const selectedProject = ref(null)
 const demoProject = ref(null)
+
+const {
+  activeNotifications,
+  history: notificationHistory,
+  historyOpen: notificationHistoryOpen,
+  notify,
+  dismissNotification,
+  clearHistory,
+  toggleHistory
+} = useMacNotifications()
+
+function handleCategoryChange(nextCategory) {
+  category.value = nextCategory
+  const found = categoryOptions.find((c) => c.value === nextCategory)
+  notify({
+    app: 'Filter',
+    title: 'Kategori Diperbarui',
+    message: `Menampilkan: ${found ? found.label : nextCategory}.`,
+    icon: 'bi bi-funnel-fill'
+  })
+}
+
+function handleThemeChange(nextTheme) {
+  theme.value = nextTheme
+  const found = themeOptions.find((t) => t.value === nextTheme)
+  notify({
+    app: 'Appearance',
+    title: 'Tema Warna Aktif',
+    message: `Aksen diubah ke ${found ? found.label : nextTheme}.`,
+    icon: 'bi bi-palette-fill'
+  })
+}
+
+function handlePreviewDemo(project) {
+  demoProject.value = project
+  notify({
+    app: 'Safari Preview',
+    title: project.demoLabel || 'Live Demo',
+    message: `Membuka preview ${project.title}.`,
+    icon: 'bi bi-window-fullscreen'
+  })
+}
+
+gsap.registerPlugin(ScrollTrigger)
+
+let gsapCtx = null
+
+onMounted(() => {
+  gsapCtx = gsap.context(() => {
+    gsap.fromTo(
+      '#ringkasan',
+      { y: 18, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out', clearProps: 'transform,opacity' }
+    )
+
+    gsap.utils.toArray('#info-tambahan, #kontak').forEach((el) => {
+      gsap.fromTo(
+        el,
+        { y: 20, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.65,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 95%',
+            once: true
+          }
+        }
+      )
+    })
+
+    gsap.utils.toArray('.project-card, .social-card').forEach((card, index) => {
+      gsap.fromTo(
+        card,
+        { y: 20, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.55,
+          delay: (index % 3) * 0.06,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: card,
+            start: 'top 95%',
+            once: true
+          }
+        }
+      )
+    })
+  })
+})
+
+onUnmounted(() => {
+  gsapCtx?.revert()
+})
 
 const themePresets = {
   orange: {
@@ -167,19 +271,32 @@ const filteredProjects = computed(() => {
 <template>
   <div id="top" class="min-h-screen text-zinc-900">
     <TopBar
-      v-model:theme="theme"
-      v-model:category="category"
+      :theme="theme"
+      :category="category"
       :theme-options="themeOptions"
       :category-options="categoryOptions"
       :active-page="activePage"
+      :notification-count="notificationHistory.length"
+      @update:theme="handleThemeChange"
+      @update:category="handleCategoryChange"
       @navigate="activePage = $event"
+      @toggle-notifications="toggleHistory"
     />
 
-    <main v-if="activePage === 'frontend-kit'">
+    <MacNotificationCenter
+      :notifications="activeNotifications"
+      :history="notificationHistory"
+      :history-open="notificationHistoryOpen"
+      @dismiss="dismissNotification"
+      @clear-history="clearHistory"
+      @close-history="notificationHistoryOpen = false"
+    />
+
+    <main v-if="activePage === 'frontend-kit'" class="pb-24">
       <FrontendKitPage @back="activePage = 'portfolio'" />
     </main>
 
-    <main v-else>
+    <main v-else class="pb-24">
       <HeroBoardingCard :profile="profile" :highlights="highlights" />
 
       <ExtraInfoSection :extra-info="extraInfo" />
@@ -188,13 +305,16 @@ const filteredProjects = computed(() => {
         :projects="filteredProjects"
         :active-category="category"
         @select-project="selectedProject = $event"
-        @preview-demo="demoProject = $event"
-        @reset-filter="category = 'all'"
+        @preview-demo="handlePreviewDemo"
+        @reset-filter="handleCategoryChange('all')"
       />
 
       <SocialMediaSection />
 
-      <ContactSection email="taofikdimas@gmail.com" />
+      <ContactSection
+        email="taofikdimas@gmail.com"
+        @copied-email="(val) => notify({ app: 'Clipboard', title: 'Email Tersalin', message: `${val} siap ditempel.`, icon: 'bi bi-check-circle-fill' })"
+      />
     </main>
 
     <ProjectModal
@@ -205,6 +325,11 @@ const filteredProjects = computed(() => {
     <LiveDemoModal
       :project="demoProject"
       @close="demoProject = null"
+    />
+
+    <BottomNav
+      :active-page="activePage"
+      @navigate="activePage = $event"
     />
   </div>
 </template>

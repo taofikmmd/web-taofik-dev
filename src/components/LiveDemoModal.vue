@@ -52,26 +52,36 @@ onUnmounted(() => {
         </div>
 
         <div class="flex items-center gap-2">
-          <a
-            :href="project.demoUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold text-white transition hover:opacity-90"
-            :style="{ backgroundColor: 'var(--accent)' }"
+          <button
+            type="button"
+            @click="emit('close')"
+            aria-label="Tutup"
+            title="Tutup"
+            class="group flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#FF5F56] text-[9px] font-bold text-red-950 transition hover:scale-110 cursor-pointer"
           >
-            <span>Buka Layar Penuh</span>
-            <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-              <path d="M6.25 5.25a.75.75 0 0 0 0 1.5h5.69L5.47 13.22a.75.75 0 1 0 1.06 1.06l6.47-6.47v5.69a.75.75 0 0 0 1.5 0v-7.5a.75.75 0 0 0-.75-.75h-7.5Z" />
-            </svg>
-          </a>
+            <i class="bi bi-x opacity-0 transition group-hover:opacity-100" aria-hidden="true" />
+          </button>
 
           <button
             type="button"
             @click="emit('close')"
-            class="rounded-xl border border-zinc-900/15 bg-white px-3.5 py-2 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 cursor-pointer"
+            aria-label="Perkecil"
+            title="Perkecil"
+            class="group flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#FFBD2E] text-[9px] font-bold text-amber-950 transition hover:scale-110 cursor-pointer"
           >
-            Tutup
+            <i class="bi bi-dash opacity-0 transition group-hover:opacity-100" aria-hidden="true" />
           </button>
+
+          <a
+            :href="project.demoUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Buka Layar Penuh"
+            title="Buka Layar Penuh"
+            class="group flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#27C93F] text-[8px] font-bold text-emerald-950 transition hover:scale-110"
+          >
+            <i class="bi bi-arrows-angle-expand opacity-0 transition group-hover:opacity-100" aria-hidden="true" />
+          </a>
         </div>
       </div>
 

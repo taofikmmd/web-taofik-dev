@@ -35,13 +35,31 @@ const emit = defineEmits(['close'])
             <h3 class="mt-2.5 text-xl font-extrabold text-zinc-900">{{ project.title }}</h3>
           </div>
 
-          <button
-            type="button"
-            @click="emit('close')"
-            class="flex h-8 w-8 items-center justify-center rounded-xl border border-zinc-900/10 text-sm font-bold text-zinc-600 transition hover:bg-zinc-100 cursor-pointer"
-          >
-            ✕
-          </button>
+          <div class="flex items-center gap-2 pt-1">
+            <button
+              type="button"
+              @click="emit('close')"
+              aria-label="Tutup"
+              title="Tutup"
+              class="group flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#FF5F56] text-[9px] font-bold text-red-950 transition hover:scale-110 cursor-pointer"
+            >
+              <i class="bi bi-x opacity-0 transition group-hover:opacity-100" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              @click="emit('close')"
+              aria-label="Perkecil"
+              title="Perkecil"
+              class="group flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#FFBD2E] text-[9px] font-bold text-amber-950 transition hover:scale-110 cursor-pointer"
+            >
+              <i class="bi bi-dash opacity-0 transition group-hover:opacity-100" aria-hidden="true" />
+            </button>
+            <span
+              class="group flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#27C93F] text-[8px] font-bold text-emerald-950"
+            >
+              <i class="bi bi-arrows-angle-expand opacity-0 transition group-hover:opacity-100" aria-hidden="true" />
+            </span>
+          </div>
         </div>
 
         <p class="mt-4 text-sm leading-relaxed text-zinc-600">

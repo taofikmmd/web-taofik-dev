@@ -23,7 +23,7 @@ const instagram = {
     </div>
 
     <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-      <article class="flex flex-col justify-between rounded-3xl border border-zinc-900/12 bg-white p-6 shadow-xs transition duration-300 hover:-translate-y-1 hover:shadow-md">
+      <article class="social-card flex flex-col justify-between rounded-3xl border border-zinc-900/12 bg-white p-6 shadow-xs transition duration-300 hover:-translate-y-1 hover:shadow-md">
         <div>
           <div class="flex items-center justify-between gap-2">
             <span
@@ -85,7 +85,7 @@ const instagram = {
         </a>
       </article>
 
-      <article class="flex flex-col justify-between rounded-3xl border border-zinc-900/12 bg-white p-6 shadow-xs transition duration-300 hover:-translate-y-1 hover:shadow-md">
+      <article class="social-card flex flex-col justify-between rounded-3xl border border-zinc-900/12 bg-white p-6 shadow-xs transition duration-300 hover:-translate-y-1 hover:shadow-md">
         <div>
           <div class="flex items-center justify-between gap-2">
             <span
@@ -126,7 +126,7 @@ const instagram = {
         </a>
       </article>
 
-      <article class="flex flex-col justify-between rounded-3xl border border-zinc-900/12 bg-white p-6 shadow-xs transition duration-300 hover:-translate-y-1 hover:shadow-md">
+      <article class="social-card flex flex-col justify-between rounded-3xl border border-zinc-900/12 bg-white p-6 shadow-xs transition duration-300 hover:-translate-y-1 hover:shadow-md">
         <div>
           <div class="flex items-center justify-between gap-2">
             <span

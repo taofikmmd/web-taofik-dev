@@ -8,6 +8,7 @@ defineProps({
   }
 })
 
+const emit = defineEmits(['copied-email'])
 const copied = ref(false)
 const sent = ref(false)
 
@@ -21,6 +22,7 @@ async function copyEmail(value) {
   try {
     await navigator.clipboard.writeText(value)
     copied.value = true
+    emit('copied-email', value)
     setTimeout(() => {
       copied.value = false
     }, 2000)
