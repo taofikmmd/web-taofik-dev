@@ -6,14 +6,13 @@ defineProps({
   }
 })
 
-const emit = defineEmits(['navigate'])
+const emit = defineEmits(['navigate', 'open-message'])
 
 const navItems = [
   { label: 'Ringkasan', href: '#ringkasan', icon: 'bi bi-person-badge' },
   { label: 'Info', href: '#info-tambahan', icon: 'bi bi-info-circle' },
   { label: 'Karya', href: '#karya', icon: 'bi bi-grid-1x2-fill' },
-  { label: 'Media', href: '#media', icon: 'bi bi-share-fill' },
-  { label: 'Kontak', href: '#kontak', icon: 'bi bi-envelope-fill' }
+  { label: 'Media', href: '#media', icon: 'bi bi-share-fill' }
 ]
 </script>
 
@@ -33,6 +32,15 @@ const navItems = [
         <i :class="item.icon" class="text-sm sm:text-base" :style="{ color: 'var(--accent)' }" aria-hidden="true" />
         <span class="truncate">{{ item.label }}</span>
       </a>
+
+      <button
+        type="button"
+        @click="emit('open-message')"
+        class="flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold text-zinc-600 transition hover:bg-[#FAF7F2] hover:text-zinc-950 cursor-pointer"
+      >
+        <i class="bi bi-chat-dots-fill text-sm sm:text-base" :style="{ color: 'var(--accent)' }" aria-hidden="true" />
+        <span class="truncate">Pesan</span>
+      </button>
 
       <button
         type="button"

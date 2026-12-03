@@ -60,18 +60,6 @@ const emit = defineEmits(['update:theme', 'update:category', 'navigate', 'toggle
 
         <button
           type="button"
-          @click="emit('open-message')"
-          aria-label="Kirim Pesan ke TAOFIK"
-          title="Kirim Pesan ke TAOFIK"
-          class="inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-bold text-white shadow-2xs transition hover:opacity-90 cursor-pointer"
-          :style="{ backgroundColor: 'var(--accent)' }"
-        >
-          <i class="bi bi-chat-dots-fill" aria-hidden="true" />
-          <span class="hidden sm:inline">Pesan</span>
-        </button>
-
-        <button
-          type="button"
           @click="emit('toggle-notifications')"
           aria-label="Pusat Notifikasi"
           class="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-900/12 bg-white text-sm text-zinc-700 shadow-2xs transition hover:bg-[#FAF7F2] cursor-pointer"

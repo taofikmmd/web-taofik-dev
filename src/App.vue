@@ -359,6 +359,7 @@ const filteredProjects = computed(() => {
     <BottomNav
       :active-page="activePage"
       @navigate="activePage = $event"
+      @open-message="messageModalOpen = true"
     />
 
     <MessageModal
