@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import { Motion } from 'motion-v'
 
 defineProps({
   project: {
@@ -13,9 +14,16 @@ const thumbnailFailed = ref(false)
 </script>
 
 <template>
-  <article
+  <Motion
+    as="article"
+    :initial="{ opacity: 0, y: 24, scale: 0.98 }"
+    :whileInView="{ opacity: 1, y: 0, scale: 1 }"
+    :inViewOptions="{ once: true, amount: 0.15 }"
+    :whileHover="{ y: -6, scale: 1.015 }"
+    :whileTap="{ scale: 0.985 }"
+    :transition="{ duration: 0.35, ease: 'easeOut' }"
     @click="emit('select-project', project)"
-    class="project-card group flex flex-col justify-between overflow-hidden rounded-3xl border border-zinc-900/12 bg-white shadow-xs transition duration-300 hover:-translate-y-1 hover:shadow-lg cursor-pointer"
+    class="project-card group flex flex-col justify-between overflow-hidden rounded-3xl border border-zinc-900/12 bg-white shadow-xs transition-colors duration-300 hover:shadow-xl cursor-pointer"
   >
     <div>
       <div class="relative aspect-[16/10] w-full overflow-hidden border-b border-zinc-900/8 bg-[#FAF7F2]">
@@ -149,5 +157,5 @@ const thumbnailFailed = ref(false)
         </span>
       </div>
     </div>
-  </article>
+  </Motion>
 </template>

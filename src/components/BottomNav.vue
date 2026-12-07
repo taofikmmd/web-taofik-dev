@@ -23,7 +23,7 @@ const navItems = [
 <template>
   <nav
     aria-label="Navigasi Utama"
-    class="fixed bottom-3 left-1/2 z-40 w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2 rounded-2xl border border-zinc-900/12 bg-white/90 px-2 py-1.5 shadow-xl backdrop-blur-xl"
+    class="fixed bottom-3 left-1/2 z-40 w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2 rounded-full border border-zinc-900/12 bg-white/90 px-2 py-1.5 shadow-xl backdrop-blur-xl"
   >
     <div class="grid grid-cols-6 gap-1">
       <a

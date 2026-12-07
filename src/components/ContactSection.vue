@@ -56,7 +56,7 @@ function submitForm() {
             Kolaborasi & Pesan
           </span>
 
-          <h2 class="mt-3 text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-3xl">
+          <h2 class="gsap-word-reveal mt-3 text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-3xl">
             Ayo mulai sesuatu
           </h2>
           <p class="mt-2.5 text-sm leading-relaxed text-zinc-600">

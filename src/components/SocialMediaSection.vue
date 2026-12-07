@@ -17,7 +17,7 @@ const instagram = {
       <p class="text-xs font-bold uppercase tracking-wider" :style="{ color: 'var(--accent)' }">
         Media Sosial
       </p>
-      <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-zinc-900">
+      <h2 class="gsap-word-reveal mt-1 text-2xl font-extrabold tracking-tight text-zinc-900">
         Terhubung & Ikuti
       </h2>
     </div>

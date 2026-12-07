@@ -19,7 +19,7 @@ defineProps({
             +
           </span>
           <div>
-            <h2 class="text-base font-bold text-zinc-900">{{ extraInfo.title }}</h2>
+            <h2 class="gsap-word-reveal text-base font-bold text-zinc-900">{{ extraInfo.title }}</h2>
             <p class="text-xs text-zinc-500">{{ extraInfo.subtitle }}</p>
           </div>
         </div>

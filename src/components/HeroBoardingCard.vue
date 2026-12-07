@@ -1,4 +1,5 @@
 <script setup>
+import { Motion } from 'motion-v'
 import profilePhoto from '../img/profil/fotosaya.jpeg'
 
 defineProps({
@@ -16,14 +17,21 @@ defineProps({
 <template>
   <section id="ringkasan" class="mx-auto max-w-6xl px-5 pt-10 pb-8">
     <div class="grid items-stretch gap-6 lg:grid-cols-12">
-      <div class="flex flex-col justify-between rounded-3xl border border-zinc-900/12 bg-white p-7 shadow-xs lg:col-span-7">
+      <Motion
+        as="div"
+        :initial="{ opacity: 0, y: 20 }"
+        :animate="{ opacity: 1, y: 0 }"
+        :transition="{ duration: 0.5, ease: 'easeOut' }"
+        :whileHover="{ y: -3 }"
+        class="flex flex-col justify-between rounded-3xl border border-zinc-900/12 bg-white p-7 shadow-xs lg:col-span-7"
+      >
         <div>
           <div class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold" :style="{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }">
             <span class="h-2 w-2 rounded-full animate-pulse" :style="{ backgroundColor: 'var(--accent)' }" />
             <span>{{ profile.status }}</span>
           </div>
 
-          <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl">
+          <h1 class="gsap-word-reveal mt-4 text-3xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl">
             {{ profile.headline }}
           </h1>
 
@@ -35,21 +43,28 @@ defineProps({
         <div class="mt-7 flex flex-wrap items-center gap-3 pt-4 border-t border-zinc-100">
           <a
             href="#karya"
-            class="rounded-xl px-4 py-2.5 text-xs font-bold text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:opacity-95"
+            class="rounded-full px-6 py-2.5 text-xs font-extrabold tracking-wide text-black shadow-sm transition duration-200 hover:scale-[1.03] hover:brightness-110"
             :style="{ backgroundColor: 'var(--accent)' }"
           >
             Lihat Karya
           </a>
           <a
             href="#kontak"
-            class="rounded-xl border border-zinc-900/15 bg-[#FAF7F2] px-4 py-2.5 text-xs font-bold text-zinc-800 transition duration-200 hover:-translate-y-0.5 hover:bg-zinc-100"
+            class="rounded-full border border-zinc-900/15 bg-[#FAF7F2] px-6 py-2.5 text-xs font-bold text-zinc-800 transition duration-200 hover:scale-[1.03] hover:bg-zinc-100"
           >
             Hubungi Saya
           </a>
         </div>
-      </div>
+      </Motion>
 
-      <div class="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-zinc-900/12 bg-white p-6 shadow-xs lg:col-span-5">
+      <Motion
+        as="div"
+        :initial="{ opacity: 0, y: 20 }"
+        :animate="{ opacity: 1, y: 0 }"
+        :transition="{ duration: 0.5, delay: 0.08, ease: 'easeOut' }"
+        :whileHover="{ y: -3 }"
+        class="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-zinc-900/12 bg-white p-6 shadow-xs lg:col-span-5"
+      >
         <div class="flex items-center gap-4 border-b border-zinc-200/80 pb-4">
           <div
             class="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 p-0.5 shadow-sm sm:h-20 sm:w-20"
@@ -88,7 +103,7 @@ defineProps({
           <span>Route: {{ profile.route }}</span>
           <span class="font-bold" :style="{ color: 'var(--accent)' }">Verified</span>
         </div>
-      </div>
+      </Motion>
     </div>
   </section>
 </template>

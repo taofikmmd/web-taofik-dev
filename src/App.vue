@@ -2,6 +2,7 @@
 import { ref, computed, watchEffect, onMounted, onUnmounted } from 'vue'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import Lenis from 'lenis'
 import TopBar from './components/TopBar.vue'
 import BottomNav from './components/BottomNav.vue'
 import HeroBoardingCard from './components/HeroBoardingCard.vue'
@@ -19,8 +20,8 @@ import TaofikInboxPage from './components/PrivateMessage/TaofikInboxPage.vue'
 import { useMacNotifications } from './composables/useMacNotifications'
 import { usePrivateMessages } from './composables/usePrivateMessages'
 
-const theme = ref('orange')
-const isDark = ref(localStorage.getItem('taofik_dark_mode') === 'true')
+const theme = ref('spotify')
+const isDark = ref(localStorage.getItem('taofik_dark_mode') !== 'false')
 const category = ref('all')
 const activePage = ref(localStorage.getItem('taofik_active_page') || 'portfolio')
 const activeSection = ref('ringkasan')
@@ -124,8 +125,38 @@ gsap.registerPlugin(ScrollTrigger)
 
 let gsapCtx = null
 let sectionObserver = null
+let lenisInstance = null
+let lenisTicker = null
+
+function splitWordsForReveal(el) {
+  if (!el || el.dataset.splitDone === 'true') return []
+  const text = el.textContent?.trim() || ''
+  if (!text) return []
+  el.dataset.splitDone = 'true'
+  const words = text.split(/\s+/)
+  el.innerHTML = words
+    .map(
+      (word) =>
+        `<span class="gsap-word-wrap"><span class="gsap-word">${word}</span></span>`
+    )
+    .join(' ')
+  return Array.from(el.querySelectorAll('.gsap-word'))
+}
 
 onMounted(() => {
+  lenisInstance = new Lenis({
+    duration: 1.15,
+    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    smoothWheel: true
+  })
+
+  lenisInstance.on('scroll', ScrollTrigger.update)
+  lenisTicker = (time) => {
+    lenisInstance?.raf(time * 1000)
+  }
+  gsap.ticker.add(lenisTicker)
+  gsap.ticker.lagSmoothing(0)
+
   sectionObserver = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
@@ -148,6 +179,28 @@ onMounted(() => {
       { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out', clearProps: 'transform,opacity' }
     )
 
+    gsap.utils.toArray('.gsap-word-reveal').forEach((heading) => {
+      const wordSpans = splitWordsForReveal(heading)
+      if (!wordSpans.length) return
+      gsap.fromTo(
+        wordSpans,
+        { yPercent: 110, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.65,
+          stagger: 0.055,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: heading,
+            start: 'top 90%',
+            once: true
+          }
+        }
+      )
+    })
+
     gsap.utils.toArray('#info-tambahan, #kontak').forEach((el) => {
       gsap.fromTo(
         el,
@@ -166,35 +219,24 @@ onMounted(() => {
         }
       )
     })
-
-    gsap.utils.toArray('.project-card, .social-card').forEach((card, index) => {
-      gsap.fromTo(
-        card,
-        { y: 20, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.55,
-          delay: (index % 3) * 0.06,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
-          scrollTrigger: {
-            trigger: card,
-            start: 'top 95%',
-            once: true
-          }
-        }
-      )
-    })
   })
 })
 
 onUnmounted(() => {
   sectionObserver?.disconnect()
   gsapCtx?.revert()
+  if (lenisTicker) {
+    gsap.ticker.remove(lenisTicker)
+  }
+  lenisInstance?.destroy()
 })
 
 const themePresets = {
+  spotify: {
+    accent: '#1DB954',
+    soft: 'rgba(29, 185, 84, 0.16)',
+    ring: 'rgba(29, 185, 84, 0.42)'
+  },
   orange: {
     accent: '#F48221',
     soft: 'rgba(244, 130, 33, 0.14)',
@@ -218,7 +260,7 @@ const themePresets = {
 }
 
 watchEffect(() => {
-  const preset = themePresets[theme.value] || themePresets.orange
+  const preset = themePresets[theme.value] || themePresets.spotify
   const root = document.documentElement
   root.style.setProperty('--accent', preset.accent)
   root.style.setProperty('--accent-soft', preset.soft)
@@ -226,6 +268,7 @@ watchEffect(() => {
 })
 
 const themeOptions = [
+  { value: 'spotify', label: 'Spotify Green', dot: '#1DB954' },
   { value: 'orange', label: 'Warm Orange', dot: '#F48221' },
   { value: 'crimson', label: 'Crimson Red', dot: '#BB1716' },
   { value: 'emerald', label: 'Emerald', dot: '#059669' },
